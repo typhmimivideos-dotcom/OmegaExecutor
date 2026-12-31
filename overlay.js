@@ -19,6 +19,8 @@
  *
  * Logcat tag: BLOXXY_OVERLAY (fixed and deliberately free of vendor markers).
  */
+import Java from "frida-java-bridge";
+
 (function () {
   "use strict";
 
