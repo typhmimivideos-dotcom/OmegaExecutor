@@ -12,7 +12,7 @@ on:
         description: Frida Gadget version, "latest", or "latest-major:17"
         required: true
         type: string
-        default: "latest-major:17"
+        default: "16.7.19"
       apktool_version:
         description: Apktool release version or "latest"
         required: true
@@ -91,7 +91,7 @@ jobs:
     timeout-minutes: 120
     env:
       APKM_URL: ${{ github.event.inputs.apkm_url || 'https://github.com/cloudx-m/roblox-apk-mirror/releases/download/2.751.1608/roblox.apk' }}
-      FRIDA_VERSION: ${{ github.event.inputs.frida_version || 'latest-major:17' }}
+      FRIDA_VERSION: ${{ github.event.inputs.frida_version || '16.7.19' }}
       APKTOOL_VERSION: ${{ github.event.inputs.apktool_version || 'latest' }}
       APKEDITOR_VERSION: ${{ github.event.inputs.apkeditor_version || 'latest' }}
       BUILD_TOOLS_VERSION: ${{ github.event.inputs.build_tools_version || '35.0.0' }}
@@ -114,11 +114,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-
-      - name: Set up Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -153,18 +148,6 @@ jobs:
           echo "ANDROID_HOME=${SDK_ROOT}" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "$GITHUB_ENV"
           echo "${SDK_ROOT}/build-tools/${BUILD_TOOLS_VERSION}" >> "$GITHUB_PATH"
-
-      - name: Bundle overlay.js with frida-java-bridge for Frida 17
-        run: |
-          set -euo pipefail
-          npm init -y >/dev/null 2>&1 || true
-          npm install --no-audit --no-fund frida-compile frida-java-bridge
-          npx frida-compile overlay_entry.mjs -o overlay.compiled.js
-          cp overlay.compiled.js overlay.js
-          grep -q '__BLOXXY_DEFAULT_PAYLOAD_UNSET__' overlay.js
-          grep -q '__BLOXXY_DIAGNOSTIC_MODE__' overlay.js
-          grep -q '__BLOXXY_FORCE_IN_APP__' overlay.js
-          ls -lh overlay.js
 
       - name: Download Apktool, APKEditor, and Frida Gadget on runner
         env:
@@ -201,7 +184,7 @@ jobs:
           version = tuple(int(part) for part in sys.argv[1].split("."))
           if version < (16, 5, 0):
               raise SystemExit(
-                  f"Frida {sys.argv[1]} is too old; require >= 16.5, with 17.x preferred"
+                  f"Frida {sys.argv[1]} is too old; require >= 16.5"
               )
           PY
 
@@ -221,6 +204,14 @@ jobs:
             echo "FRIDA_VERSION_RESOLVED=${RESOLVED_FRIDA}"
             echo "BLOXXY_TOOLS=${TOOLS}"
           } >> "$GITHUB_ENV"
+
+      - name: Inspect Frida Gadget config behavior on diagnostic builds
+        if: github.event.inputs.diagnostic == 'true'
+        run: |
+          set -euo pipefail
+          echo "Frida Gadget binary config strings:"
+          strings "$RUNNER_TEMP/bloxxy-tools/frida-arm64.so" | grep -E 'FRIDA_GADGET_CONFIG|GADGET_CONFIG|\.config\.so|on_change|interaction' | sort -u | head -n 120 || true
+          true
 
       - name: Download target Roblox APKM inside runner
         env:
