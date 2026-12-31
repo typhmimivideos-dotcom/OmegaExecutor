@@ -29,7 +29,8 @@
   // the JSON-escaped contents of payload_example.js. The second occurrence is
   // the standalone-build sentinel, so it remains intact and the condition below
   // is false for a pipeline-built APK.
-  var DEFAULT_PAYLOAD = "__BLOXXY_DEFAULT_PAYLOAD_UNSET__";
+  // Array.join prevents esbuild/frida-compile from constant-folding the sentinel.
+  var DEFAULT_PAYLOAD = ["__BLOXXY_DEFAULT_PAYLOAD_UNSET__"].join("");
   if (DEFAULT_PAYLOAD === "__BLOXXY_DEFAULT_PAYLOAD_UNSET__") {
     DEFAULT_PAYLOAD = [
       "(function () {",
@@ -55,8 +56,8 @@
   // Build-time switches. The pipeline replaces the quoted sentinel in each
   // assignment with "true" or "false"; an unbuilt overlay.js runs with both
   // switches disabled.
-  var DIAGNOSTIC_MODE = "__BLOXXY_DIAGNOSTIC_MODE__";
-  var FORCE_IN_APP = "__BLOXXY_FORCE_IN_APP__";
+  var DIAGNOSTIC_MODE = ["__BLOXXY_DIAGNOSTIC_MODE__"].join("");
+  var FORCE_IN_APP = ["__BLOXXY_FORCE_IN_APP__"].join("");
   var DIAGNOSTIC_ENABLED = DIAGNOSTIC_MODE === "true";
   var FORCE_IN_APP_ENABLED = FORCE_IN_APP === "true";
 
@@ -273,6 +274,7 @@
     try {
       var Handler = Java.use("android.os.Handler");
       var Looper = Java.use("android.os.Looper");
+      var Runnable = Java.use("java.lang.Runnable");
       state.nextPostId += 1;
       var name = "com.roblox.client.BloxxyDelay" + state.classSuffix + "_" + String(state.nextPostId);
       var Impl = Java.registerClass({
@@ -1540,4 +1542,3 @@
 
   start();
 })();
-
