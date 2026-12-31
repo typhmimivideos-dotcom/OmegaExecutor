@@ -12,7 +12,7 @@ on:
         description: Frida Gadget version, "latest", or "latest-major:17"
         required: true
         type: string
-        default: latest-major:17
+        default: "16.7.19"
       apktool_version:
         description: Apktool release version or "latest"
         required: true
@@ -32,12 +32,12 @@ on:
         description: Set android:debuggable=true (enables run-as for app-private payload files)
         required: false
         type: boolean
-        default: false
+        default: true
       no_armv7:
         description: Build arm64-v8a only instead of requiring armeabi-v7a as well
         required: false
         type: boolean
-        default: false
+        default: true
       rename_gadget:
         description: Rename the embedded Gadget library to libbloxxcore.so
         required: false
@@ -52,12 +52,12 @@ on:
         description: Show startup diagnostic Toasts from the overlay
         required: false
         type: boolean
-        default: false
+        default: true
       in_app_overlay:
         description: Attach the console inside the Roblox Activity window instead of using SYSTEM_ALERT_WINDOW
         required: false
         type: boolean
-        default: false
+        default: true
       absolute_overlay:
         description: Write overlay.js to the primary user's app-private files directory before Gadget loads
         required: false
@@ -91,16 +91,16 @@ jobs:
     timeout-minutes: 120
     env:
       APKM_URL: ${{ github.event.inputs.apkm_url || 'https://github.com/cloudx-m/roblox-apk-mirror/releases/download/2.751.1608/roblox.apk' }}
-      FRIDA_VERSION: ${{ github.event.inputs.frida_version || 'latest-major:17' }}
+      FRIDA_VERSION: ${{ github.event.inputs.frida_version || '16.7.19' }}
       APKTOOL_VERSION: ${{ github.event.inputs.apktool_version || 'latest' }}
       APKEDITOR_VERSION: ${{ github.event.inputs.apkeditor_version || 'latest' }}
       BUILD_TOOLS_VERSION: ${{ github.event.inputs.build_tools_version || '35.0.0' }}
-      DEBUGGABLE: ${{ github.event.inputs.debuggable || 'false' }}
-      NO_ARMV7: ${{ github.event.inputs.no_armv7 || 'false' }}
+      DEBUGGABLE: ${{ github.event.inputs.debuggable || 'true' }}
+      NO_ARMV7: ${{ github.event.inputs.no_armv7 || 'true' }}
       RENAME_GADGET: ${{ github.event.inputs.rename_gadget || 'false' }}
       LISTEN_MODE: ${{ github.event.inputs.listen_mode || 'false' }}
-      DIAGNOSTIC: ${{ github.event.inputs.diagnostic || 'false' }}
-      IN_APP_OVERLAY: ${{ github.event.inputs.in_app_overlay || 'false' }}
+      DIAGNOSTIC: ${{ github.event.inputs.diagnostic || 'true' }}
+      IN_APP_OVERLAY: ${{ github.event.inputs.in_app_overlay || 'true' }}
       ABSOLUTE_OVERLAY: ${{ github.event.inputs.absolute_overlay || 'false' }}
       BUILD_LABEL: ${{ github.event.inputs.build_label || '' }}
       RELEASE_TAG: ${{ github.event.inputs.release_tag || '' }}
@@ -123,8 +123,6 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          # The legacy "tools" package is gone from current SDK repositories;
-          # install only platform-tools and resolve sdkmanager explicitly below.
           packages: platform-tools
 
       - name: Install Android Build-Tools
@@ -324,9 +322,6 @@ jobs:
           if [[ -n "$BUILD_LABEL" ]]; then
             NAME_LABEL="${BUILD_LABEL//[^A-Za-z0-9._-]/_}"
           fi
-          # Stable per-ref/mode filename so a rolling release such as
-          # bloxxy-build replaces its previous APK with --clobber instead of
-          # accumulating one large asset per workflow run.
           OUT="$GITHUB_WORKSPACE/dist/roblox-bloxxy-${NAME_LABEL}-${MODE}.apk"
 
           ARGS=(
@@ -380,9 +375,6 @@ jobs:
           cat "${OUT}.verify.json"
 
       - name: Upload signed APK artifact
-        # Release publishing is the default output. Artifacts are used only
-        # when a manual run explicitly clears release_tag, avoiding Actions
-        # artifact storage quotas that do not affect Release assets.
         if: github.ref_type != 'tag' && (github.event_name != 'workflow_dispatch' || github.event.inputs.release_tag == '')
         uses: actions/upload-artifact@v4
         with:
