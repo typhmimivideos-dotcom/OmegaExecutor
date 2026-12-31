@@ -204,26 +204,6 @@ jobs:
             xz -dc "$TOOLS/frida-arm.so.xz" > "$TOOLS/frida-arm.so"
           fi
 
-          if python3 scripts/get_release_asset.py \
-            --repo frida/frida \
-            --version "$RESOLVED_FRIDA" \
-            --asset "^frida-gadget-${RESOLVED_FRIDA}-android-x86_64\\.so\\.xz$" \
-            --output "$TOOLS/frida-x86_64.so.xz"; then
-            xz -dc "$TOOLS/frida-x86_64.so.xz" > "$TOOLS/frida-x86_64.so"
-          else
-            echo "x86_64 Gadget is not present in Frida ${RESOLVED_FRIDA}; required only if the target APK contains lib/x86_64" >&2
-          fi
-
-          if python3 scripts/get_release_asset.py \
-            --repo frida/frida \
-            --version "$RESOLVED_FRIDA" \
-            --asset "^frida-gadget-${RESOLVED_FRIDA}-android-x86\\.so\\.xz$" \
-            --output "$TOOLS/frida-x86.so.xz"; then
-            xz -dc "$TOOLS/frida-x86.so.xz" > "$TOOLS/frida-x86.so"
-          else
-            echo "x86 Gadget is not present in Frida ${RESOLVED_FRIDA}; required only if the target APK contains lib/x86" >&2
-          fi
-
           ls -lh "$TOOLS"
           {
             echo "FRIDA_VERSION_RESOLVED=${RESOLVED_FRIDA}"
@@ -329,8 +309,6 @@ jobs:
             --output "$OUT"
             --work-dir "$RUNNER_TEMP/bloxxy-work-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
             --gadget-arm64 "$RUNNER_TEMP/bloxxy-tools/frida-arm64.so"
-            --gadget-x86_64 "$RUNNER_TEMP/bloxxy-tools/frida-x86_64.so"
-            --gadget-x86 "$RUNNER_TEMP/bloxxy-tools/frida-x86.so"
             --apktool "$RUNNER_TEMP/bloxxy-tools/apktool.jar"
             --apkeditor "$RUNNER_TEMP/bloxxy-tools/APKEditor.jar"
           )
