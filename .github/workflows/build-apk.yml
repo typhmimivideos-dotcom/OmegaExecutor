@@ -12,7 +12,7 @@ on:
         description: Frida Gadget version, "latest", or "latest-major:17"
         required: true
         type: string
-        default: "16.7.19"
+        default: "latest-major:17"
       apktool_version:
         description: Apktool release version or "latest"
         required: true
@@ -91,7 +91,7 @@ jobs:
     timeout-minutes: 120
     env:
       APKM_URL: ${{ github.event.inputs.apkm_url || 'https://github.com/cloudx-m/roblox-apk-mirror/releases/download/2.751.1608/roblox.apk' }}
-      FRIDA_VERSION: ${{ github.event.inputs.frida_version || '16.7.19' }}
+      FRIDA_VERSION: ${{ github.event.inputs.frida_version || 'latest-major:17' }}
       APKTOOL_VERSION: ${{ github.event.inputs.apktool_version || 'latest' }}
       APKEDITOR_VERSION: ${{ github.event.inputs.apkeditor_version || 'latest' }}
       BUILD_TOOLS_VERSION: ${{ github.event.inputs.build_tools_version || '35.0.0' }}
@@ -114,6 +114,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -148,6 +153,18 @@ jobs:
           echo "ANDROID_HOME=${SDK_ROOT}" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "$GITHUB_ENV"
           echo "${SDK_ROOT}/build-tools/${BUILD_TOOLS_VERSION}" >> "$GITHUB_PATH"
+
+      - name: Bundle overlay.js with frida-java-bridge for Frida 17
+        run: |
+          set -euo pipefail
+          npm init -y >/dev/null 2>&1 || true
+          npm install --no-audit --no-fund frida-compile frida-java-bridge
+          npx frida-compile overlay_entry.mjs -o overlay.compiled.js
+          cp overlay.compiled.js overlay.js
+          grep -q '__BLOXXY_DEFAULT_PAYLOAD_UNSET__' overlay.js
+          grep -q '__BLOXXY_DIAGNOSTIC_MODE__' overlay.js
+          grep -q '__BLOXXY_FORCE_IN_APP__' overlay.js
+          ls -lh overlay.js
 
       - name: Download Apktool, APKEditor, and Frida Gadget on runner
         env:
@@ -270,6 +287,13 @@ jobs:
           python3 -c 'import sys, zipfile; assert zipfile.is_zipfile(sys.argv[1])' "$DEST"
           echo "APK_INPUT=$DEST" >> "$GITHUB_ENV"
           sha256sum "$DEST" | tee "$RUNNER_TEMP/roblox-input.sha256"
+
+      - name: Strip x86/x86_64 native libraries
+        run: |
+          set -euo pipefail
+          zip -d "$APK_INPUT" 'lib/x86_64/*' 'lib/x86/*' || true
+          echo "Remaining native library dirs:"
+          zipinfo -1 "$APK_INPUT" | grep '^lib/' | cut -d/ -f1-2 | sort -u || true
 
       - name: Prepare optional persistent signing keystore
         env:
