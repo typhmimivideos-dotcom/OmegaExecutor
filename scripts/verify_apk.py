@@ -49,7 +49,7 @@ REQUIRED_ELF_MACHINE = {
     "x86": (1, 3),               # ELFCLASS32, EM_386
 }
 REQUIRED_ELF_ALIGN = {
-    "arm64-v8a": ALIGNMENT_16K,
+    "arm64-v8a": ALIGNMENT_4K,
     "armeabi-v7a": ALIGNMENT_4K,
     "x86_64": ALIGNMENT_16K,
     "x86": ALIGNMENT_4K,
