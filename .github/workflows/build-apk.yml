@@ -7,7 +7,7 @@ on:
         description: Target APKM URL; downloaded only inside the GitHub-hosted runner
         required: true
         type: string
-        default: https://github.com/wowmancode/ilovebloxxing/releases/download/bloxxy/com.roblox.client_2.749.1427-24086_3arch_4ad3c134cec29bbbf7c4178b3cdb71f6_apkmirror.com.apkm
+        default: https://github.com/cloudx-m/roblox-apk-mirror/releases/download/2.751.1608/roblox.apk
       frida_version:
         description: Frida Gadget version, "latest", or "latest-major:17"
         required: true
@@ -90,7 +90,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      APKM_URL: ${{ github.event.inputs.apkm_url || 'https://github.com/wowmancode/ilovebloxxing/releases/download/bloxxy/com.roblox.client_2.749.1427-24086_3arch_4ad3c134cec29bbbf7c4178b3cdb71f6_apkmirror.com.apkm' }}
+      APKM_URL: ${{ github.event.inputs.apkm_url || 'https://github.com/cloudx-m/roblox-apk-mirror/releases/download/2.751.1608/roblox.apk' }}
       FRIDA_VERSION: ${{ github.event.inputs.frida_version || 'latest-major:17' }}
       APKTOOL_VERSION: ${{ github.event.inputs.apktool_version || 'latest' }}
       APKEDITOR_VERSION: ${{ github.event.inputs.apkeditor_version || 'latest' }}
@@ -417,4 +417,3 @@ jobs:
               --title "$TAG" \
               --generate-notes
           fi
-
